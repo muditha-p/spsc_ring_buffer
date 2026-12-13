@@ -3,7 +3,7 @@
 #include "order_book.h"
 #include <algorithm>
 
-void OrderBook::erase_level(Side side, int price) {
+void Order_Book::erase_level(Side side, int price) {
     Level* lvl;
 
     if (side == Side::buy) {
@@ -22,17 +22,17 @@ void OrderBook::erase_level(Side side, int price) {
     else ask_map.erase(price);
 }
 
-std::optional<int> OrderBook::best_bid() {
+std::optional<int> Order_Book::best_bid() {
     if (bid_map.empty()) return std::nullopt;
     return bid_map.begin()->first;
 }
 
-std::optional<int> OrderBook::best_ask() {
+std::optional<int> Order_Book::best_ask() {
     if (ask_map.empty()) return std::nullopt;
     return ask_map.begin()->first;
 }
 
-bool OrderBook::add(const Order& order) {
+bool Order_Book::add(const Order& order) {
     // Navigate to deque at this price, and push_back.
     if (order_map.contains(order.ID) || order.qty <= 0 || order.price <= 0) return false;
 
@@ -49,7 +49,7 @@ bool OrderBook::add(const Order& order) {
     return true;
 }
 
-bool OrderBook::cancel(uint64_t order_id) {
+bool Order_Book::cancel(uint64_t order_id) {
     if (!order_map.contains(order_id)) return false;
 
     Order& order = order_map[order_id];
@@ -76,7 +76,7 @@ bool OrderBook::cancel(uint64_t order_id) {
     return true;
 }
 
-int OrderBook::level_qty(int price, Side side) {
+int Order_Book::level_qty(int price, Side side) {
     int lvl_qty;
 
     if (side == Side::buy) {
@@ -90,7 +90,7 @@ int OrderBook::level_qty(int price, Side side) {
     return lvl_qty;
 }
 
-Fill_Status OrderBook::process_order(Order order, std::vector<Fill_Event>& fills) {
+Fill_Status Order_Book::process_order(Order order, std::vector<Fill_Event>& fills) {
     // Check if it is valid (qty > 0 and price > 0)
     int original_qty = order.qty;
 

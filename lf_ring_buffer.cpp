@@ -11,10 +11,10 @@
 #include "lf_ring_buffer.h"
 
 template <typename T>
-lf_spsc_ring_buffer::lf_spsc_ring_buffer(int n) : buffer(static_cast<size_t>(1) << n), mask((static_cast<size_t>(1) << n) - 1) {}
+lf_spsc_ring_buffer<T>::lf_spsc_ring_buffer(int n) : buffer(static_cast<size_t>(1) << n), mask((static_cast<size_t>(1) << n) - 1) {}
 
-
-bool lf_spsc_ring_buffer::push(T val) {
+template <typename T>
+bool lf_spsc_ring_buffer<T>::push(const T& val) {
     const size_t tail_ = tail.load(std::memory_order_relaxed);
     
     const size_t head_ = head.load(std::memory_order_acquire);
@@ -32,7 +32,8 @@ bool lf_spsc_ring_buffer::push(T val) {
     return true;
 }
 
-std::optional<int> lf_spsc_ring_buffer::pop() {
+template <typename T>
+std::optional<T> lf_spsc_ring_buffer<T>::pop() {
     const size_t head_ = head.load(std::memory_order_relaxed);
 
     const size_t tail_ = tail.load(std::memory_order_acquire);

@@ -17,7 +17,7 @@ static int failures = 0;
 
 // Clears the fills vector, then submits the order. Mirrors how the engine
 // thread will reuse one vector across many orders.
-static Fill_Status submit(OrderBook& b, const Order& o, std::vector<Fill_Event>& fills) {
+static Fill_Status submit(Order_Book& b, const Order& o, std::vector<Fill_Event>& fills) {
     fills.clear();
     return b.process_order(o, fills);
 }
@@ -28,7 +28,7 @@ static Fill_Status submit(OrderBook& b, const Order& o, std::vector<Fill_Event>&
 
 // 1. Best bid is the highest buy price, best ask is the lowest sell price.
 void test_best_prices() {
-    OrderBook b;
+    Order_Book b;
     CHECK(b.add(Order{1, 100, 10, Side::buy}));
     CHECK(b.add(Order{2, 101, 10, Side::buy}));
     CHECK(b.add(Order{3, 99, 10, Side::buy}));
@@ -42,7 +42,7 @@ void test_best_prices() {
 // 2. Cancelling an order in the middle of a level reduces that level's live qty
 //    and leaves the best price unchanged.
 void test_cancel_middle_of_level() {
-    OrderBook b;
+    Order_Book b;
     b.add(Order{1, 100, 10, Side::buy});
     b.add(Order{2, 100, 20, Side::buy});
     b.add(Order{3, 100, 30, Side::buy});
@@ -55,7 +55,7 @@ void test_cancel_middle_of_level() {
 
 // 3. Cancelling every order at the best level moves the best price to the next level.
 void test_cancel_whole_best_level() {
-    OrderBook b;
+    Order_Book b;
     b.add(Order{1, 101, 10, Side::buy});
     b.add(Order{2, 101, 20, Side::buy});
     b.add(Order{3, 100, 30, Side::buy});
@@ -75,7 +75,7 @@ void test_cancel_whole_best_level() {
 
 // 4. Cancelling an unknown ID or cancelling twice must fail.
 void test_invalid_cancels() {
-    OrderBook b;
+    Order_Book b;
     CHECK(!b.cancel(999));
 
     // order alone in its level: the first cancel erases the level
@@ -93,7 +93,7 @@ void test_invalid_cancels() {
 
 // 5. Duplicate IDs and non-positive quantities are rejected.
 void test_invalid_adds() {
-    OrderBook b;
+    Order_Book b;
     CHECK(b.add(Order{1, 100, 10, Side::buy}));
     CHECK(!b.add(Order{1, 101, 10, Side::sell}));   // duplicate ID
     CHECK(!b.add(Order{2, 100, 0, Side::buy}));     // zero qty
@@ -106,7 +106,7 @@ void test_invalid_adds() {
 
 // 6. An empty side reports no best price.
 void test_empty_side() {
-    OrderBook b;
+    Order_Book b;
     CHECK(b.best_bid() == std::nullopt);
     CHECK(b.best_ask() == std::nullopt);
 
@@ -120,7 +120,7 @@ void test_empty_side() {
 
 // 7. A price level that was erased can be used again cleanly.
 void test_reuse_erased_level() {
-    OrderBook b;
+    Order_Book b;
     b.add(Order{1, 100, 10, Side::buy});
     b.cancel(1);   // level 100 erased
 
@@ -139,7 +139,7 @@ void test_match_no_cross() {
 
     // buy below the best ask
     {
-        OrderBook b;
+        Order_Book b;
         b.add(Order{1, 103, 10, Side::sell});
         CHECK(submit(b, Order{2, 101, 5, Side::buy}, fills) == Fill_Status::not_filled);
         CHECK(fills.empty());
@@ -149,7 +149,7 @@ void test_match_no_cross() {
     }
     // sell above the best bid
     {
-        OrderBook b;
+        Order_Book b;
         b.add(Order{1, 100, 10, Side::buy});
         CHECK(submit(b, Order{2, 102, 5, Side::sell}, fills) == Fill_Status::not_filled);
         CHECK(fills.empty());
@@ -165,7 +165,7 @@ void test_match_exact_fill() {
 
     // buy hits an ask
     {
-        OrderBook b;
+        Order_Book b;
         b.add(Order{1, 103, 10, Side::sell});
         CHECK(submit(b, Order{2, 103, 10, Side::buy}, fills) == Fill_Status::completely_filled);
         CHECK(fills.size() == 1);
@@ -185,7 +185,7 @@ void test_match_exact_fill() {
     }
     // sell hits a bid
     {
-        OrderBook b;
+        Order_Book b;
         b.add(Order{1, 100, 10, Side::buy});
         CHECK(submit(b, Order{2, 100, 10, Side::sell}, fills) == Fill_Status::completely_filled);
         CHECK(fills.size() == 1);
@@ -211,7 +211,7 @@ void test_match_incoming_partial() {
 
     // buy 50 vs ask 20
     {
-        OrderBook b;
+        Order_Book b;
         b.add(Order{1, 103, 20, Side::sell});
         CHECK(submit(b, Order{2, 105, 50, Side::buy}, fills) == Fill_Status::partly_filled);
         CHECK(fills.size() == 1);
@@ -228,7 +228,7 @@ void test_match_incoming_partial() {
     }
     // sell 50 vs bid 20
     {
-        OrderBook b;
+        Order_Book b;
         b.add(Order{1, 100, 20, Side::buy});
         CHECK(submit(b, Order{2, 98, 50, Side::sell}, fills) == Fill_Status::partly_filled);
         CHECK(fills.size() == 1);
@@ -251,7 +251,7 @@ void test_match_resting_partial() {
 
     // buy 10 vs ask 40
     {
-        OrderBook b;
+        Order_Book b;
         b.add(Order{1, 103, 40, Side::sell});
         CHECK(submit(b, Order{2, 103, 10, Side::buy}, fills) == Fill_Status::completely_filled);
         CHECK(fills.size() == 1);
@@ -270,7 +270,7 @@ void test_match_resting_partial() {
     }
     // sell 10 vs bid 40
     {
-        OrderBook b;
+        Order_Book b;
         b.add(Order{1, 100, 40, Side::buy});
         CHECK(submit(b, Order{2, 100, 10, Side::sell}, fills) == Fill_Status::completely_filled);
         CHECK(fills.size() == 1);
@@ -294,7 +294,7 @@ void test_match_sweep_levels() {
 
     // buy 50 @105 vs asks 20 @103 and 40 @104
     {
-        OrderBook b;
+        Order_Book b;
         b.add(Order{1, 103, 20, Side::sell});
         b.add(Order{2, 104, 40, Side::sell});
         CHECK(submit(b, Order{3, 105, 50, Side::buy}, fills) == Fill_Status::completely_filled);
@@ -319,7 +319,7 @@ void test_match_sweep_levels() {
     }
     // sell 50 @98 vs bids 20 @100 and 40 @99
     {
-        OrderBook b;
+        Order_Book b;
         b.add(Order{1, 100, 20, Side::buy});
         b.add(Order{2, 99, 40, Side::buy});
         CHECK(submit(b, Order{3, 98, 50, Side::sell}, fills) == Fill_Status::completely_filled);
@@ -350,7 +350,7 @@ void test_match_skips_cancelled() {
 
     // asks
     {
-        OrderBook b;
+        Order_Book b;
         b.add(Order{1, 103, 10, Side::sell});
         b.add(Order{2, 103, 10, Side::sell});
         CHECK(b.cancel(1));
@@ -362,7 +362,7 @@ void test_match_skips_cancelled() {
     }
     // bids
     {
-        OrderBook b;
+        Order_Book b;
         b.add(Order{1, 100, 10, Side::buy});
         b.add(Order{2, 100, 10, Side::buy});
         CHECK(b.cancel(1));
@@ -377,7 +377,7 @@ void test_match_skips_cancelled() {
 // 14. Invalid orders are rejected before any matching happens.
 void test_match_rejects() {
     std::vector<Fill_Event> fills;
-    OrderBook b;
+    Order_Book b;
     b.add(Order{1, 103, 10, Side::sell});
 
     // duplicate ID that would otherwise cross
@@ -398,14 +398,14 @@ void test_match_trade_price() {
     std::vector<Fill_Event> fills;
 
     {
-        OrderBook b;
+        Order_Book b;
         b.add(Order{1, 103, 10, Side::sell});
         submit(b, Order{2, 110, 10, Side::buy}, fills);
         CHECK(fills.size() == 1);
         if (fills.size() == 1) CHECK(fills[0].fill_price == 103);
     }
     {
-        OrderBook b;
+        Order_Book b;
         b.add(Order{1, 100, 10, Side::buy});
         submit(b, Order{2, 90, 10, Side::sell}, fills);
         CHECK(fills.size() == 1);
