@@ -1,6 +1,7 @@
 #pragma once
 #include <variant>
-
+#include <deque>
+#include <cstdint>
 
 enum struct Side {
     buy,
@@ -53,7 +54,13 @@ struct Cancel_Result {
 
 struct Order_Result {
     uint64_t order_id{0};
+    int original_qty{0};
     Fill_Status fill_status{Fill_Status::not_filled};
+};
+
+struct Order_Record {
+    int original_qty{0}, qty_filled{0};
+    bool order_result_arrived{false};
 };
 
 //Inbound Message
