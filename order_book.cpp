@@ -22,12 +22,12 @@ void Order_Book::erase_level(Side side, int price) {
     else ask_map.erase(price);
 }
 
-std::optional<int> Order_Book::best_bid() {
+std::optional<int> Order_Book::best_bid() const {
     if (bid_map.empty()) return std::nullopt;
     return bid_map.begin()->first;
 }
 
-std::optional<int> Order_Book::best_ask() {
+std::optional<int> Order_Book::best_ask() const {
     if (ask_map.empty()) return std::nullopt;
     return ask_map.begin()->first;
 }
@@ -76,15 +76,19 @@ bool Order_Book::cancel(uint64_t order_id) {
     return true;
 }
 
-int Order_Book::level_qty(int price, Side side) {
+int Order_Book::level_qty(int price, Side side) const {
     int lvl_qty;
 
     if (side == Side::buy) {
-        if (bid_map.contains(price)) lvl_qty = bid_map[price].live_qty;
+        auto it = bid_map.find(price);
+        
+        if (it != bid_map.end()) lvl_qty = it->second.live_qty;
         else  lvl_qty = 0;
     } else {
-        if (ask_map.contains(price)) lvl_qty = ask_map[price].live_qty;
-        else lvl_qty = 0;
+        auto it = ask_map.find(price);
+        
+        if (it != ask_map.end()) lvl_qty = it->second.live_qty;
+        else  lvl_qty = 0;
     }
 
     return lvl_qty;
@@ -120,7 +124,7 @@ Fill_Status Order_Book::process_order(Order order, std::vector<Fill_Event>& fill
 
             best_ask_order_level.live_qty -= fill_qty;
 
-            Fill_Event event(order.ID, best_ask_order.ID, ask_price, fill_qty, order.qty, best_ask_order.qty);
+            Fill_Event event{order.ID, best_ask_order.ID, ask_price, fill_qty, order.qty, best_ask_order.qty};
 
             if (best_ask_order.qty <= 0) {
                 best_ask_order_queue.pop_front();
@@ -155,7 +159,7 @@ Fill_Status Order_Book::process_order(Order order, std::vector<Fill_Event>& fill
 
             best_bid_order_level.live_qty -= fill_qty;
 
-            Fill_Event event(best_bid_order.ID, order.ID, bid_price, fill_qty, best_bid_order.qty, order.qty, Side::sell);
+            Fill_Event event{best_bid_order.ID, order.ID, bid_price, fill_qty, best_bid_order.qty, order.qty, Side::sell};
 
             if (best_bid_order.qty <= 0) {
                 best_bid_order_queue.pop_front();

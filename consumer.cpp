@@ -6,7 +6,10 @@ void Consumer::get_stats() {
     std::cout << "Orders Received: " << order_cnt << "\n";
     std::cout << "Fills: " << fill_cnt << "\n";
         std::cout << "Rejected Orders: "<< rejected_orders << "\n";
-    std::cout << "Cancels: " << successful_cancels + failed_cancels << "(" << successful_cancels << " successful | " << failed_cancels << " failed)" << "\n";
+    
+    int total_cancels = successful_cancels + failed_cancels;
+    
+    std::cout << "Cancels: " << successful_cancels * 100.0 / total_cancels << "% | " << "(" << successful_cancels << " successful | " << failed_cancels << " failed)" << "\n";
     std::cout << "Errors: "<< error_cnt << "\n";
 }
 

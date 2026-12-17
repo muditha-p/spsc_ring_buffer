@@ -15,7 +15,8 @@ class lf_spsc_ring_buffer {
     alignas(cache_line_size) std::atomic<size_t> tail{0};
 
 public:
-    explicit lf_spsc_ring_buffer(int n) : buffer(static_cast<size_t>(1) << n), mask((static_cast<size_t>(1) << n) - 1) {}
+    explicit lf_spsc_ring_buffer(int n)
+    : buffer(static_cast<size_t>(1) << n), mask((static_cast<size_t>(1) << n) - 1) {}
 
     bool push(const T& val) {
         const size_t tail_ = tail.load(std::memory_order_relaxed);

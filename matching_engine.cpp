@@ -4,6 +4,8 @@ static void continual_push(lf_spsc_ring_buffer<Outbound_Message>&r, const Outbou
     while (!r.push(v)) {}
 }
 
+const Order_Book& Matching_Engine::book() const { return order_book; }
+
 void Matching_Engine::run(lf_spsc_ring_buffer<Inbound_Message>& inbound_queue, lf_spsc_ring_buffer<Outbound_Message>& outbound_queue) {
     // Pop off inbound queue.
 

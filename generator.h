@@ -1,6 +1,7 @@
-
-
-
+#pragma once
+#include "lf_ring_buffer.h"
+#include "types.h"
+#include <random>
 
 static void continual_push(lf_spsc_ring_buffer<Inbound_Message>&r, const Inbound_Message& v) {
     while (!r.push(v)) {}
@@ -17,7 +18,7 @@ class Generator {
     int count{0};
 
 public:
-    Generator(int seed, int midpoint, int spread, int count) {}
+    Generator(int seed, int midpoint, int spread, int count);
     
-    void run_engine(lf_spsc_ring_buffer<Inbound_Message>& inbound_queue) {}
+    void run_engine(lf_spsc_ring_buffer<Inbound_Message>& inbound_queue);
 };

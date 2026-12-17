@@ -21,15 +21,15 @@ class Order_Book {
     
 public:
 
-    std::optional<int> best_bid();
+    std::optional<int> best_bid() const;
 
-    std::optional<int> best_ask();
+    std::optional<int> best_ask() const;
 
     bool add(const Order& order);
 
     bool cancel(uint64_t order_id);
 
-    int level_qty(int price, Side side);
+    int level_qty(int price, Side side) const;
 
     Fill_Status process_order(Order order, std::vector<Fill_Event>& fills);
 };
