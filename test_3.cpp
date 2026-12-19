@@ -27,9 +27,6 @@ static int failures = 0;
         }                                                                  \
     } while (0)
 
-// -------------------------------------------------------------------
-// Helpers
-// -------------------------------------------------------------------
 
 // Field-by-field comparison of two outbound messages.
 static bool same(const Outbound_Message& a, const Outbound_Message& b) {
@@ -138,9 +135,6 @@ static std::vector<Outbound_Message> expected_output(const std::vector<Inbound_M
     return out;
 }
 
-// -------------------------------------------------------------------
-// Test 1: hand-written scenario with explicit expected output
-// -------------------------------------------------------------------
 void test_scripted_scenario() {
     std::vector<Inbound_Message> in = {
         Order{1, 103, 20, Side::sell},     // rests
@@ -169,9 +163,7 @@ void test_scripted_scenario() {
     CHECK(same_sequence(run_pipeline(in, 1), want, "scripted, 2-slot queues"));
 }
 
-// -------------------------------------------------------------------
-// Test 2: large stream, tiny queues, compared against the reference
-// -------------------------------------------------------------------
+
 
 // Deterministic mix of orders and cancels. Prices hover around 1000 on both
 // sides so a good share of orders cross and trade, and others rest.
