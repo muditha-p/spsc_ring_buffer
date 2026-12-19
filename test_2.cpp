@@ -22,10 +22,6 @@ static Fill_Status submit(Order_Book& b, const Order& o, std::vector<Fill_Event>
     return b.process_order(o, fills);
 }
 
-// ===================================================================
-// Stage 3: resting orders, cancels, best prices
-// ===================================================================
-
 // 1. Best bid is the highest buy price, best ask is the lowest sell price.
 void test_best_prices() {
     Order_Book b;
@@ -129,9 +125,7 @@ void test_reuse_erased_level() {
     CHECK(b.best_bid() == 100);
 }
 
-// ===================================================================
-// Stage 4: matching
-// ===================================================================
+
 
 // 8. An order that doesn't cross rests in the book with no fills.
 void test_match_no_cross() {
