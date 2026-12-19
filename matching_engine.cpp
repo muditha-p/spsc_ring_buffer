@@ -27,13 +27,13 @@ void Matching_Engine::run(lf_spsc_ring_buffer<Inbound_Message>& inbound_queue, l
                 continual_push(outbound_queue, e);
             }
 
-            continual_push(outbound_queue, Order_Result{o->ID,  o->qty, order_status});
+            continual_push(outbound_queue, Order_Result{o->ID,  o->qty, order_status, o->timestamp});
         } 
         // Cancel_Request
         else if (Cancel_Request* c = std::get_if<Cancel_Request>(&message.value())) {
             bool cancel_succeeded = order_book.cancel(c->order_id);
 
-            continual_push(outbound_queue, Cancel_Result{c->order_id, cancel_succeeded});
+            continual_push(outbound_queue, Cancel_Result{c->order_id, cancel_succeeded, c->timestamp});
         } 
         // End
         else if (End* e = std::get_if<End>(&message.value())) {

@@ -11,7 +11,7 @@ T instantiate(int cntr);
 
 template<>
 Order instantiate<Order>(int cntr) {
-    Order order = Order(cntr, cntr * 2);
+    Order order = Order{static_cast<uint64_t>(cntr), cntr * 2};
 
     return order;
 }

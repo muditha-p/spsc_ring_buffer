@@ -1,6 +1,20 @@
 #include "lf_ring_buffer.h"
 
 #include "consumer.h"
+#include <chrono>
+
+Consumer::Consumer(int num_orders) {
+    order_latencies.reserve(num_orders);
+    cancel_latencies.reserve(num_orders);
+}
+
+std::vector<uint64_t>& Consumer::get_cancel_latencies() {
+    return cancel_latencies;
+}
+
+std::vector<uint64_t>& Consumer::get_order_latencies() {
+    return order_latencies;
+}
 
 void Consumer::get_stats() {
     std::cout << "Orders Received: " << order_cnt << "\n";
@@ -48,6 +62,10 @@ void Consumer::run(lf_spsc_ring_buffer<Outbound_Message>& outbound_queue) {
                 
             }
 
+            uint64_t curr_timestamp = std::chrono::duration_cast<std::chrono::nanoseconds>( std::chrono::steady_clock::now().time_since_epoch()).count();
+
+            order_latencies.push_back(curr_timestamp - o->timestamp);
+
             order_cnt++;
         } 
         
@@ -60,6 +78,10 @@ void Consumer::run(lf_spsc_ring_buffer<Outbound_Message>& outbound_queue) {
                 order_info.erase(c->order_id);
                 successful_cancels++;
             }
+
+            uint64_t curr_timestamp = std::chrono::duration_cast<std::chrono::nanoseconds>( std::chrono::steady_clock::now().time_since_epoch()).count();
+
+            cancel_latencies.push_back(curr_timestamp - c->timestamp);
         } 
 
         // Fill Event

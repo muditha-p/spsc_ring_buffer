@@ -33,7 +33,7 @@ struct Order {
     int price{0}, qty{0};
     Side side{Side::buy};
     Book_Status status{Book_Status::valid};
-    
+    uint64_t timestamp{0};
 };
 
 struct Level {
@@ -45,17 +45,20 @@ struct End {};
 
 struct Cancel_Request {
     uint64_t order_id{0};
+    uint64_t timestamp{0};
 };
 
 struct Cancel_Result {
     uint64_t order_id{0};
     bool succeeded{false};
+    uint64_t timestamp{0}; 
 };
 
 struct Order_Result {
     uint64_t order_id{0};
     int original_qty{0};
     Fill_Status fill_status{Fill_Status::not_filled};
+    uint64_t timestamp{0};
 };
 
 struct Order_Record {
